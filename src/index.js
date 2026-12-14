@@ -52,6 +52,8 @@ async function messageHandler(m,env) {
   if (text==="/my" || text==="Моя коллекция") return collection(env,chat,user.id,0);
   if (text==="/admin") return admin(user,env) ? adminMenu(env,chat) : send(env,chat,"Нет доступа.");
   if (text==="/stats") return admin(user,env) ? stats(env,chat) : send(env,chat,"Нет доступа.");
+  if (text==="/terms") return send(env,chat,"Условия покупки VUFC Fighters Shop\\n\\nОплата виртуальных бойцов проходит в Telegram Stars. После успешной оплаты боец добавляется в коллекцию покупателя. Перед оплатой проверь имя бойца и стоимость. Возврат не предусмотрен условиями магазина, кроме случаев, когда возврат обязателен по правилам платформы или применимому законодательству.");
+  if (text==="/paysupport") return send(env,chat,"Вопрос по оплате? Обратись к владельцу магазина.",{inline_keyboard:[[{text:"Связаться с владельцем",url:"tg://user?id="+env.ADMIN_ID}]]});
   if (text==="Помощь" || text==="/help") return send(env,chat,"Каталог — доступные бойцы.\nМоя коллекция — купленные бойцы.\nОплата проходит в Telegram Stars.");
   const state=await env.DB.prepare("SELECT state,data FROM user_states WHERE user_id=?").bind(user.id).first();
   if (state && admin(user,env)) return adminInput(m,state,env);
@@ -194,6 +196,9 @@ async function invoice(env,chat,user,fighterId) {
 }
 async function preCheckout(q,env) {
   const p=String(q.invoice_payload).split(":"),fighterId=Number(p[1]),buyerId=Number(p[2]);
+  if (p.length!==4 || p[0]!=="fighter" || buyerId!==q.from.id || q.currency!=="XTR" || !Number.isSafeInteger(fighterId)) {
+    return tg(env,"answerPreCheckoutQuery",{pre_checkout_query_id:q.id,ok:false,error_message:"Некорректный счёт. Открой каталог и попробуй снова."});
+  }
   const f=await env.DB.prepare("SELECT id,price FROM fighters WHERE id=? AND active=1").bind(fighterId).first();
   const owned=await env.DB.prepare("SELECT 1 FROM purchases WHERE user_id=? AND fighter_id=?").bind(q.from.id,fighterId).first();
   const valid=p.length===4 && p[0]==="fighter" && buyerId===q.from.id && q.currency==="XTR" && f && f.price===q.total_amount && !owned;
