@@ -18,7 +18,8 @@ The Worker source is in src/index.js. The D1 schema is in schema.sql. The catalo
 3. Apply schema.sql to the D1 database.
 4. Add BOT_TOKEN and WEBHOOK_SECRET as Worker secrets. Set ADMIN_ID as a Worker variable.
 5. Deploy the Worker.
-6. Set the Telegram webhook URL to https://YOUR-WORKER-DOMAIN/webhook/WEBHOOK_SECRET and set Telegram's secret_token to the same WEBHOOK_SECRET value.
+6. Start the bot from the owner account once, so it can send purchase notifications.
+7. Set the Telegram webhook URL to https://YOUR-WORKER-DOMAIN/webhook/WEBHOOK_SECRET and set Telegram's secret_token to the same WEBHOOK_SECRET value.
 
 Never commit bot tokens or webhook secrets.
 
@@ -29,6 +30,8 @@ Never commit bot tokens or webhook secrets.
 - /my — personal collection.
 - /admin — owner-only management.
 - /stats — owner-only sales statistics.
+- /terms — purchase terms.
+- /paysupport — payment support contact.
 
 ## Payments
 
