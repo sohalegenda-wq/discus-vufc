@@ -6,13 +6,13 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/") return new Response("VUFC Fighters Shop is running.");
-    if (request.method !== "POST" || !url.pathname.startsWith("/webhook/")) return new Response("Not found", {status:404});
+    if (request.method !== "POST" || url.pathname !== "/webhook/" + (env.WEBHOOK_SECRET || "")) return new Response("Not found", {status:404});
     const secret = request.headers.get("X-Telegram-Bot-Api-Secret-Token") || "";
     if (!constantTimeEqual(secret, env.WEBHOOK_SECRET || "")) return new Response("Unauthorized", {status:401});
     let update;
     try { update = await request.json(); } catch { return new Response("Bad request", {status:400}); }
     try { await handleUpdate(update, env); }
-    catch (error) { console.error(JSON.stringify({event:"update_failed", message:String(error)})); }
+    catch (error) { console.error(JSON.stringify({event:"update_failed", message:String(error)})); return new Response("Internal error", {status:500}); }
     return new Response("OK");
   }
 };
